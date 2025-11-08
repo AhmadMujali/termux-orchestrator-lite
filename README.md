@@ -1,115 +1,137 @@
- DEVOPS – TERMUX-ORCHESTRATOR-LITE
+# 🧠 AI DEVOPS – TERMUX ORCHESTRATOR LITE
 
-A Lightweight DevOps Orchestrator and Monitoring System for Termux and Linux
 Author: Ahmad Mujali
 Year: 2025
 
----
+🔍 OVERVIEW
 
-OVERVIEW
+ AI DevOps – Termux-Orchestrator- Lite** is a lightweight, single-file orchestration and monitoring system built purely with **Bash** and optionally **Node.js** for SSE (Server-Sent Events) streaming.
 
-AI DevOps – Termux Monitor Ultra-Mini Matrix is a lightweight orchestrator system built with Bash and Node.js.
-Its primary purpose is to bring observability, automation, and modular orchestration features
-to portable environments such as Termux (Android) or minimal Linux systems, without requiring large infrastructure like Docker or Kubernetes.
+It brings observability, automation, and real-time monitoring features to minimal environments such as **Termux (Android) or lightweight Linux systems — without requiring heavy infrastructure like Docker or Kubernetes.
 
-The system provides real-time metrics visualization, performs automated health checks on external services,
-handles self-recovery processes, and displays live logs using Server-Sent Events (SSE) from a Node.js backend.
+The entire system is managed from a single script, `start.sh`, which handles system metrics collection, live dashboard updates, health checks, SSE connections, and safe process cleanup — all in one portable file.
 
 ---
 
-MAIN FEATURES
+ ⚙️ MAIN FEATURES
 
-1. Real-time system monitoring including CPU, Memory, Disk, Network, and uptime.
-2. Automated health checks for external services such as Prometheus, Grafana, and Loki.
-3. SSE integration with Node.js for real-time log streaming.
-4. Automatic port fallback and recovery handling.
-5. Degraded mode simulation when SSE connection fails.
-6. Terminal-based dashboard with ASCII layout and sparkline charts.
-7. Graceful shutdown with proper cleanup of all background processes.
-8. Fully modular design allowing independent function and service expansion.
+1. **Single-file Orchestrator** — everything runs inside one `start.sh` script.
+2. Real-time Metrics — live CPU, Memory, Disk, Network, and uptime visualization.
+3. Automated Service Health Checks - checks Prometheus, Grafana, Loki, and others.
+4. Optional Node.js SSE Integration** — real-time event streaming from `server.js`.
+5. Self-recovery Mode — switches to degraded mode when SSE connection fails.
+6. ASCII Terminal Dashboard — minimalist sparkline-style real-time display.
+7. Auto Port Fallback — automatically finds a new port if the current one is occupied.
+8. Graceful Exit — safely terminates all background processes on shutdown.
 
 ---
 
-SYSTEM ARCHITECTURE
+ 🧱 SYSTEM ARCHITECTURE
 
-Core Components
+ 📄 `start.sh` — Core Orchestrator (Single Bash Script)
 
-start.sh (Bash)
-│
-├── get_metrics()               : Collects system metrics (CPU, RAM, Disk, IP, uptime)
-├── check_external_service()    : Performs HTTP probes to Prometheus, Grafana, Loki
-├── connect_sse()               : Establishes SSE connection with Node.js backend
-├── start_server()              : Automatically runs Node.js server.js if available
-├── update_*()                  : Updates terminal UI dynamically
-└── cleanup()                   : Safely shuts down and terminates all background processes
+All system logic resides within one file:
 
-server.js (Node.js)
-│
+```
+start.sh
+├── get_metrics()            → Collects system data (CPU, RAM, Disk, IP, uptime)
+├── check_external_service() → Performs HTTP checks to Prometheus, Grafana, Loki
+├── connect_sse()            → Connects to Node.js backend if available
+├── start_server()           → Automatically launches server.js if found
+├── update_system_metrics()  → Refreshes metrics in the terminal
+├── update_services_status() → Displays external service statuses
+├── update_logs()            → Shows real-time logs or dummy fallback
+├── cleanup()                → Gracefully terminates all background tasks
+└── main_loop()              → Main execution cycle (default refresh: 2s)
+```
+
+ 🌐 `server.js` — Optional SSE Backend (Node.js)
+
+An optional backend providing real-time log and event streaming via SSE.
+
+```
+server.js
 ├── Express HTTP Server
-├── SSE endpoint /events/stream for real-time event streaming
-├── Optional integrations: Redis, Proxy Middleware, Helmet, etc.
+├── /events/stream endpoint for Server-Sent Events
+└── Optional integrations: Redis, Proxy, Helmet, etc.
+```
 
 ---
 
-REQUIRED DEPENDENCIES
+ 🧩 DEPENDENCIES
 
-A. Bash Environment (Termux / Linux)
-Install the following packages:
+ A. Bash Environment (Termux / Linux)
 
+```bash
 pkg install nodejs curl jq nc coreutils procps -y
+```
 
-For Debian or Ubuntu systems:
+For Debian or Ubuntu:
+
+```bash
 sudo apt install nodejs curl jq netcat coreutils procps -y
+```
 
-B. Node.js Dependencies
-Run inside your project directory:
+ B. Node.js Dependencies (Optional)
 
+```bash
 npm install express cors body-parser axios helmet
+```
 
-Optional packages if used in your server.js implementation:
+Optional extras (if used in `server.js`):
+
+```bash
 npm install http-proxy-middleware redis pdfkit
+```
 
 ---
 
-DIRECTORY STRUCTURE
+ 📁 DIRECTORY STRUCTURE
 
-my_portfolio_termux/
+```
+ai-devops-termux/
 │
-├── start.sh          : Bash orchestrator script
-├── server.js         : Node.js backend service
-├── system.log        : Auto-generated runtime log file
-└── package.json      : Node.js dependency manifest
+├── start.sh          ← Single-file Bash orchestrator
+├── server.js         ← (Optional) Node.js SSE backend
+├── system.log        ← Auto-generated runtime log
+└── package.json      ← Optional Node.js manifest
+```
 
 ---
 
-USAGE INSTRUCTIONS
+ 🚀 USAGE
 
 1. Ensure all dependencies are installed.
 2. Navigate to your project directory.
-3. Grant execute permission to start.sh
+3. Grant execute permission:
+
+   ```bash
    chmod +x start.sh
-4. Run the system
+   ```
+4. Run the system:
+
+   ```bash
    bash start.sh
+   ```
 
-When executed, the script will:
+When executed:
 
-* Start the Node.js backend server automatically.
-* Connect to the SSE endpoint at /events/stream.
-* Display the terminal dashboard with real-time data.
-* Continuously update all metrics every two seconds.
-
----
-
-TERMINAL OUTPUT PREVIEW
+* The script auto-starts `server.js` if present.
+* Connects to `/events/stream` for live updates.
+* Displays a real-time terminal dashboard.
+* Refreshes data approximately every 2 seconds.
 
 ---
 
+## 💻 TERMINAL DASHBOARD PREVIEW
+
+```
 SYSTEM METRICS
 CPU: 18% ███▁▁▁▁▁▁▁▁▁▁▁
 MEM: 542/2048 ██████▁▁▁▁
 DISK: 20%
 NET I/O: 12kB/s IN / 8kB/s OUT
-Port: 8000
+PORT: 8000
 ----------
 
 SERVICES STATUS
@@ -119,115 +141,63 @@ grafana       → ● OK
 loki          → ✖ FAIL (000)
 ----------------------------
 
-LOGS SERVER (Last 5)
+LOG STREAM
 [12:05:33] Server running on port 8000
 [12:05:35] Observer heartbeat active
 [12:05:37] Grafana unreachable
-------------------------------
+----------------------------
 
-Press Ctrl + C to safely exit and terminate all background processes.
-
----
-
-SERVER.JS INTEGRATION
-
-To enable Server-Sent Events (SSE) functionality, add the following code to your server.js file:
-
-const express = require('express');
-const cors = require('cors');
-const app = express();
-const PORT = process.env.PORT || 8000;
-
-app.use(cors());
-app.use(express.json());
-
-// SSE endpoint for streaming logs and status updates
-app.get('/events/stream', (req, res) => {
-res.set({
-'Content-Type': 'text/event-stream',
-'Cache-Control': 'no-cache',
-'Connection': 'keep-alive'
-});
-
-```
-const send = (provider, level, msg) => {
-    res.write(`data: ${JSON.stringify({ provider, level, msg })}\n\n`);
-};
-
-// Initial message
-send('server-main', 'OK', 'Server running on port ' + PORT);
-
-// Heartbeat every 3 seconds
-const interval = setInterval(() => {
-    send('observer', 'OK', 'Heartbeat: ' + new Date().toISOString());
-}, 3000);
-
-req.on('close', () => {
-    clearInterval(interval);
-});
+(Press Ctrl + C to safely terminate all processes)
 ```
 
-});
+---
 
-// Start the server
-app.listen(PORT, () => {
-console.log('Server running at [http://127.0.0.1](http://127.0.0.1):' + PORT);
-});
+ 🧠 HOW IT WORKS
 
-Once saved, running start.sh will automatically detect this SSE endpoint and display live data
-directly on the terminal dashboard in real-time.
+1. `start.sh` initializes environment variables and terminal UI.
+2. Checks if `server.js` is running; if not, it starts automatically.
+3. Connects to `/events/stream` for live data.
+4. On successful connection, displays streamed metrics and logs.
+5. If the connection fails, switches to degraded (local simulation) mode.
+6. The dashboard updates at regular intervals (default: 2 seconds).
+7. Pressing `Ctrl + C` triggers cleanup and restores terminal state.
 
 ---
 
-HOW IT WORKS
+ 🧩 USAGE TIPS
 
-1. start.sh initializes environment variables and terminal configuration.
-2. It checks whether server.js is active or not.
-3. If not running, it starts Node.js automatically.
-4. It then attempts to connect to the SSE endpoint /events/stream.
-5. Upon successful connection, live log and metrics data are streamed directly to the dashboard.
-6. If SSE connection fails, the system switches into degraded mode using simulated local data.
-7. Metrics are refreshed at regular intervals (default 2 seconds).
-8. On Ctrl + C, all processes are gracefully terminated and terminal state restored.
+* Use `tail -f system.log` to view live logs.
+* Change `REFRESH=2` to `REFRESH=1` for faster updates.
+* Enable Bash debugging with `set -x` at the top of the script.
+* Use **landscape mode** in Termux for best layout visibility.
+* Prevent multiple instances:
 
----
-
-USAGE TIPS
-
-* Use tail -f system.log to watch real-time logs from Bash and Node.js.
-* Adjust REFRESH=2 to REFRESH=1 for faster UI updates.
-* Enable shell debugging by adding set -x at the beginning of start.sh.
-* Use landscape mode for optimal terminal layout display.
-* Add a lock file to prevent multiple instances from running simultaneously.
-
-Example:
-[ -e /tmp/termux_monitor.lock ] && exit 1
-echo $$ > /tmp/termux_monitor.lock
-trap 'rm -f /tmp/termux_monitor.lock; exit 0' EXIT
+  ```bash
+  [ -e /tmp/termux_monitor.lock ] && exit 1
+  echo $$ > /tmp/termux_monitor.lock
+  trap 'rm -f /tmp/termux_monitor.lock; exit 0' EXIT
+  ```
 
 ---
 
-SECURITY NOTES
+## 🔒 SECURITY NOTES
 
-* The script does not modify system files outside the project directory.
-* All network requests are restricted to localhost (127.0.0.1).
-* Dummy services such as observer, cron, and patrol run passively.
-* Safe to execute in Termux or Linux environments without root privileges.
-
----
-
-TAGS
-
-DevOps
-Automation
-Termux
-Bash Scripting
-Node.js
-Observability
-Lightweight Systems
-Open Source
+* The script does not modify any system files outside the project directory.
+* All network requests are confined to `127.0.0.1`.
+* Dummy observer and patrol services run in passive mode.
+* Safe to execute in Termux or Linux without root privileges.
 
 ---
 
-This documentation file is ready for publication on GitHub or to serve as a professional internal README.
-It follows modern DevOps documentation standards with a clear, structured, and readable layout for both engineers and recruiters.
+ 🏷️ TAGS
+
+`DevOps` `Automation` `Termux` `Bash` `Node.js` `Monitoring` `Lightweight` `Open Source`
+
+---
+
+ 📘 LICENSE
+
+ No License.
+
+
+
